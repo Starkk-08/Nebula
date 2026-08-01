@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Infinite Form | GF Day</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --particle-primary: #00e5ff; /* Hyper Cyan */
+            --particle-secondary: #ff0055; /* Hot Pink */
+            --glow: #38bdf8;
+            --text: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #cosmic-void {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            display: block;
+        }
+
+        #central-focus {
+            position: relative;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 2.5s ease-in-out;
+            max-width: 450px;
+            padding: 0 20px;
+        }
+
+        #central-focus.show { opacity: 1; }
+
+        .date-text {
+            color: var(--text);
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+        }
+
+        .dreamy-note {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .cta-text {
+            color: var(--glow);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 1. The 3D Canvas VoiD -->
+    <canvas id="cosmic-void"></canvas>
+
+    <!-- 2. The Final Central Reveal -->
+    <div id="central-focus">
+        <p class="date-text">GF DAY 2026.</p>
+        <p class="dreamy-note">
+            Amidst the chaos of the void, logic fades. Only this remains. This is the constant. This is everything.
+        </p>
+        <p class="cta-text">( Move your device to explore )</p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('cosmic-void');
+        const ctx = canvas.getContext('2d');
+        const revealEl = document.getElementById('central-focus');
+
+        // Dynamic, high-resolution canvas sizing
+        const dpr = window.devicePixelRatio || 1;
+        let width, height;
+        
+        function setCanvasSize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.scale(dpr, dpr);
+        }
+        setCanvasSize();
+        window.addEventListener('resize', setCanvasSize);
+
+        // --- Configuration ---
+        const totalParticles = Math.min(width * 2.5, 1800); // Dynamic population
+        const heartPulsationFrequency = 0.035; // How fast it pulses
+        let rotationX = 0;
+        let rotationY = 0;
+        let perspectiveFactor = 350; // Controls depth perception
+
+        // Particle Class (Each glowing star)
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                // Initial random 3D position (the cosmos)
+                this.x = (Math.random() - 0.5) * 600;
+                this.y = (Math.random() - 0.5) * 600;
+                this.z = (Math.random() - 0.5) * 600;
+                
+                // Color variation (mixing cyan and pink/red)
+                const isCyan = Math.random() > 0.45; 
+                this.color = isCyan ? 'rgba(0, 229, 255,' : 'rgba(248, 113, 113,';
+                this.opacity = Math.random() * 0.7 + 0.3; // Base opacity
+                this.speed = Math.random() * 0.1 + 0.02; // Initial drift speed
+            }
+
+            // Calculate the 3D heart parametric formula silhouette
+            getTarget() {
+                // Simplified 3D heart shape: (x²+ (9/4)y²+ z²-1)³- x²z³- (9/80)y²z³= 0
+                // Using a slightly more dynamic formula for the particle field:
+                const angle = Math.random() * Math.PI * 2;
+                
+                // Parametric 3D Heart silhouette mapping
+                const r = 16 * (displayFactor / 380); // Dynamic scaling
+
+                const targetX = r * (16 * Math.pow(Math.sin(angle), 3));
+                const targetY = -r * (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+                const targetZ = (Math.random() - 0.5) * r * 15; // Depth variation
+
+                return {x: targetX, y: targetY, z: targetZ};
+            }
+
+            update(t, isForming, displayFactor) {
+                if (isForming) {
+                    // Start forming the heart silhouette
+                    const angle = Math.random() * Math.PI * 2;
+                    const r = 23 * (displayFactor / 380);
+
+                    // Re-targeting to heart silhouette
+                    const targetX = r * (16 * Math.pow(Math.sin(angle), 3));
+                    const targetY = -r * (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+                    const targetZ = (Math.random() - 0.5) * r * 12; // Z-axis variance for 3D depth
+
+                    // Move gradually from current position toward heart silhouette
+                    const speed = 0.015;
+                    this.x += (targetX - this.x) * speed;
+                    this.y += (targetY - this.y) * speed;
+                    this.z += (targetZ - this.z) * speed;
+                    
+                    // Slightly increase opacity as it forms
+                    this.opacity += (0.95 - this.opacity) * 0.01;
+
+                } else {
+                    // Initial drifting cosmos (before forming heart)
+                    this.z -= this.speed;
+                    this.x += (Math.random() - 0.5) * 0.2; // Slight drift
+                    this.y += (Math.random() - 0.5) * 0.2;
+
+                    // If particle leaves view depth, reset it (continuous void)
+                    if (this.z < -400) {
+                        this.reset();
+                        this.z = 600; // Reset way back in depth
+                    }
+                }
+            }
+
+            draw(displayFactor) {
+                // 1. 3D Rotation Math (Mouse/device interaction)
+                let y1 = this.y * Math.cos(rotationX) - this.z * Math.sin(rotationX);
+                let z1 = this.z * Math.cos(rotationX) + this.y * Math.sin(rotationX);
+                
+                let x2 = this.x * Math.cos(rotationY) + z1 * Math.sin(rotationY);
+                let z2 = z1 * Math.cos(rotationY) - this.x * Math.sin(rotationY);
+
+                // 2. 3D Perspective Projection (Turns 3D coordinates into 2D screenspace)
+                const factor = perspectiveFactor / (perspectiveFactor + z2);
+                const screenX = x2 * factor + width / 2;
+                const screenY = y1 * factor + height / 2;
+
+                // 3. Render Particle (Size/opacity based on Z-depth)
+                const finalSize = factor * Math.max((this.opacity * 2), 0.5);
+                const finalOpacity = factor * Math.min(this.opacity, 1);
+
+                ctx.fillStyle = this.color + finalOpacity + ')';
+                
+                // Draw particle (A circle is more dreamy than a square)
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, finalSize, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // --- Initialization ---
+        const particles = [];
+        for (let j = 0; j < totalParticles; j++) {
+            particles.push(new Particle());
+        }
+
+        let time = 0;
+        let isFormingHeart = false;
+        const displayFactor = Math.min(width, height);
+
+        // --- Interaction Handlers (Mouse & Mobile Tilt) ---
+
+        // Mouse Move (PC)
+        window.addEventListener('mousemove', (e) => {
+            // Convert cursor position to subtle rotation (-0.15 to 0.15 radians)
+            rotationY = ((e.clientX / width) - 0.5) * 0.3;
+            rotationX = ((e.clientY / height) - 0.5) * -0.3;
+        });
+
+        // Device Orientation (Mobile Tilt)
+        window.addEventListener('deviceorientation', (e) => {
+            if (!e.beta || !e.gamma) return; // Exit if not supported
+            
+            // Limit tilt influence for stability
+            rotationY = (e.gamma / 90) * 0.4;
+            rotationX = (e.beta / 180) * 0.4;
+        });
+
+
+        // --- Core Animation Loop ---
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Background cosmic noise
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Faint trail
+            ctx.fillRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.update(time, isFormingHeart, displayFactor);
+                p.draw(displayFactor);
+            });
+
+            time++;
+
+            // Animation Schedule:
+            if (time === 200) {
+                // Stage 2: Particles begin to move to heart form
+                isFormingHeart = true;
+            }
+
+            if (time === 420) {
+                // Stage 3: Heart complete, reveal text
+                revealEl.classList.add('show');
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate(); // Start
+
+    </script>
+</body>
+</html>
